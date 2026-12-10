@@ -15,7 +15,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ path: s
   return new Response(res.body, {
     headers: {
       'content-type': path.endsWith('.glb') ? 'model/gltf-binary' : (res.headers.get('content-type') ?? 'application/octet-stream'),
-      'cache-control': 'public, max-age=31536000, immutable',
+      'cache-control': 'public, max-age=31536000, s-maxage=31536000, immutable', // s-maxage: Vercel's CDN keeps it too
     },
   })
 }

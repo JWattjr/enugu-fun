@@ -6,7 +6,7 @@ Book activities at Nike Lake Resort, Enugu, on a cartoon 3D map, and pay in USDC
 
 Independent concept demo. Not affiliated with Nike Lake Resort. Prices and layout are illustrative.
 
-- **Live site (Arc Testnet, free to try):** _added after the Vercel deploy_
+- **Live site (Arc Testnet, free to try):** https://enugu-fun.vercel.app
 - **Demo video:** _to add_
 
 This build runs on Arc Testnet and Walrus Testnet. The same code and scripts run on mainnet (`NEXT_PUBLIC_NETWORK=mainnet`, plus `--mainnet` on each script), but nothing is deployed there yet.
@@ -126,6 +126,7 @@ pnpm dev                      # http://localhost:3000
 | `node --env-file=.env.local scripts/deploy.ts` | Deploys EnuguFun (testnet was deployed with Arc Studio) |
 | `node --env-file=.env.local scripts/seed.ts` | Uploads the map pieces, manifest and offers to Walrus, then sets the venue, pointer and prices on Arc |
 | `node --env-file=.env.local scripts/e2e.ts [offerId]` | Runs the whole flow: purchase, receipt, check-in and review, with every check |
+| `node scripts/warm.ts <site URL>` | After each deploy: reads the offers and map pieces once through the site, so visitors get them from the CDN instead of a cold Walrus aggregator |
 | `/dev/export` (in the running app) | Previews and downloads every map piece as `.glb` |
 
 On mainnet, set `NEXT_PUBLIC_NETWORK=mainnet` and add `--mainnet` to each script; they refuse to spend real money without it. The contract's Foundry project is in [contracts/](contracts/).

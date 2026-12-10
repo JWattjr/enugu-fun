@@ -1,0 +1,15 @@
+# Never upload secrets or local build output with `vercel deploy`.
+# Server secrets go in the Vercel project's Environment Variables instead.
+.env*
+!.env.example
+node_modules
+.next
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+contracts/out
+contracts/cache
+contracts/lib
+.arc-studio
+.claude
+.impeccable

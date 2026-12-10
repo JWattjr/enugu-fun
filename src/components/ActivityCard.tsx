@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useConnection, usePublicClient, useSwitchChain, useWriteContract } from 'wagmi'
 import type { ReceiptResponse } from '@/app/api/receipt/route'
 import { contract } from '@/lib/contract'
@@ -7,6 +7,7 @@ import { chain, links } from '@/lib/networks'
 import { type Offer, priceLabel } from '@/lib/venue'
 import type { Activity } from '@/map/VenueMap'
 import { Connect } from './Connect'
+import type { Booking } from './Evidence'
 import { ReceiptView } from './Receipt'
 
 type Step =
@@ -34,7 +35,16 @@ function friendly(e: unknown) {
   return m.split('\n')[0]
 }
 
-export function ActivityCard({ activity, offers, venueName, onClose }: { activity: Activity; offers: Offer[]; venueName: string; onClose: () => void }) {
+export function ActivityCard(props: {
+  activity: Activity
+  offers: Offer[]
+  venueName: string
+  onClose: () => void
+  onPick?: (offer: Offer | null) => void
+  onBooked?: (b: Booking) => void
+  autoBook?: boolean // demo mode: press Book by itself once a wallet is connected
+}) {
+  const { activity, offers, venueName, onClose } = props
   const { address, chainId } = useConnection()
   const client = usePublicClient({ chainId: chain.id })
   const { mutateAsync: write } = useWriteContract()
@@ -44,6 +54,7 @@ export function ActivityCard({ activity, offers, venueName, onClose }: { activit
   const [state, setState] = useState<Step>({ step: 'idle' })
   const offer = options.find((o) => o.offerId === pick)
   const busy = state.step === 'wallet' || state.step === 'settling' || state.step === 'receipt'
+  useEffect(() => props.onPick?.(offer ?? null), [offer]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function book() {
     if (!offer || !client || !contract.address) return
@@ -63,14 +74,25 @@ export function ActivityCard({ activity, offers, venueName, onClose }: { activit
       const settledMs = performance.now() - sent
       if (tx.status !== 'success') throw new Error('The payment was reverted on Arc.')
       setState({ step: 'receipt', hash, settledMs })
+      props.onBooked?.({ purchaseTx: hash, receiptBlobId: null, anchorTx: null })
       const res = await fetch('/api/receipt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ txHash: hash }) })
       const body = await res.json()
       if (!res.ok) throw new Error(`Paid, but the receipt is not ready yet (${body.error}). It will appear in My tickets.`)
       setState({ step: 'done', hash, settledMs, r: body })
+      props.onBooked?.({ purchaseTx: hash, receiptBlobId: body.receiptBlobId, anchorTx: body.anchorTx })
     } catch (e) {
       setState({ step: 'error', message: friendly(e), hash })
     }
   }
+
+  // Demo mode: press Book once, a moment after the card opens with a wallet connected.
+  const autoBooked = useRef(false)
+  useEffect(() => {
+    if (!props.autoBook || autoBooked.current || !address || !offer || state.step !== 'idle') return
+    autoBooked.current = true
+    const t = setTimeout(() => void book(), 1800)
+    return () => clearTimeout(t)
+  }, [props.autoBook, address, offer]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const label = { idle: 'Book', wallet: 'Confirm in your wallet…', settling: 'Paying on Arc…', receipt: 'Saving receipt to Walrus…', done: 'Book again', error: 'Try again' }[state.step]
   const help = `Hi! I'd like help with ${activity.name}${offer ? ` (${offer.option})` : ''} at ${venueName}. (Enugu.fun demo)`

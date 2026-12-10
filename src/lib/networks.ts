@@ -51,4 +51,5 @@ export const links = {
   address: (address: string) => `${chain.blockExplorers.default.url}/address/${address}`,
   blob: (blobId: string) => `${walrus.walruscan}/blob/${blobId}`,
   suiObject: (id: string) => `${walrus.suiscan}/object/${id}`,
+  suiAccount: (address: string) => `${walrus.suiscan}/account/${address}`,
 }

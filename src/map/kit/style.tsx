@@ -60,11 +60,13 @@ export const OUTLINE_PX = 3
 // extent: half-size of the area that receives shadows; fog: [near, far] distances.
 export function Lights({ style, extent = 25, fog = [50, 120], shadowMap = 2048 }: { style: StyleName; extent?: number; fog?: [number, number]; shadowMap?: number }) {
   const s = styles[style]
+  // The sun sits outside the scene and its shadow box spans all of it, whatever the venue's size.
+  const sun = [-0.69, 0.61, 0.38].map((c) => c * extent * 2.2) as [number, number, number]
   return (
     <>
       <hemisphereLight args={['#fff1dc', '#8fb36b', { toon: 1.35, lowpoly: 0.8, clay: 0.5 }[style]]} />
       <directionalLight
-        position={[-69, 61, 38]}
+        position={sun}
         intensity={{ toon: 2.3, lowpoly: 2.1, clay: 2.5 }[style]}
         color="#ffd6a0"
         castShadow
@@ -72,8 +74,10 @@ export function Lights({ style, extent = 25, fog = [50, 120], shadowMap = 2048 }
         shadow-bias={-0.0004}
         shadow-normalBias={0.04}
       >
-        <orthographicCamera attach="shadow-camera" args={[-extent, extent, extent, -extent, 1, 260]} />
+        <orthographicCamera attach="shadow-camera" args={[-extent, extent, extent, -extent, 1, extent * 5]} />
       </directionalLight>
+      {/* Cool fill from the side away from the sun, for depth in the shaded faces. */}
+      <directionalLight position={sun.map((c, i) => (i === 1 ? c * 0.6 : -c)) as [number, number, number]} intensity={0.35} color="#bcd7ff" />
       {s.env && (
         <Environment resolution={64} frames={1}>
           <Lightformer form="rect" intensity={style === 'clay' ? 0.7 : 1.4} color="#fff3e0" position={[0, 12, 0]} rotation-x={Math.PI / 2} scale={[40, 40, 1]} />

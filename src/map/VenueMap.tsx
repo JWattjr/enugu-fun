@@ -139,7 +139,7 @@ function World({ manifest, palette, ground, mobile, kit }: { manifest: Manifest;
     const bySource = new Map<string, Piece[]>()
     for (const p of manifest.pieces) if (p.footprint) bySource.set(p.source, [...(bySource.get(p.source) ?? []), p])
     return [...bySource.values()].map((list) =>
-      footprintGeometry(list.map((p, i) => ({ ring: p.footprint!, height: p.height ?? 4, roof: p.source === 'house' ? roofs[i % roofs.length] : palette.roof })), palette.wall, ground),
+      footprintGeometry(list.map((p, i) => ({ ring: p.footprint!, height: p.height ?? 4, roof: p.source === 'house' ? roofs[i % roofs.length] : palette.roof })), palette.wall, palette.waterDeep, ground),
     )
   }, [manifest, palette, ground])
   const still = useMemo(() => manifest.pieces.filter((p) => !p.motion && !p.footprint), [manifest])
@@ -148,7 +148,7 @@ function World({ manifest, palette, ground, mobile, kit }: { manifest: Manifest;
   const span = Math.max(w, d)
   return (
     <>
-      <Lights style="toon" extent={span * 0.62} fog={[span * 1.1, span * 2.6]} shadowMap={mobile ? 1024 : 2048} />
+      <Lights style="toon" extent={span * 0.62} fog={[span * 1.1, span * 2.6]} shadowMap={mobile ? 1024 : 4096} />
       <mesh geometry={terrain} material={material} receiveShadow />
       <mesh geometry={paths} material={pathMaterial} receiveShadow />
       <Water terrain={manifest.terrain} palette={palette} look={style.water} />

@@ -5,15 +5,22 @@ import { chain, walrus } from '@/lib/networks'
 import { type Offer, priceLabel, useVenue, type VenueSource } from '@/lib/venue'
 import { type Manifest, VenueMap } from '@/map/VenueMap'
 import { ActivityCard } from './ActivityCard'
+import { type Booking, Evidence } from './Evidence'
 
-const pill = 'pointer-events-auto rounded-full border-2 border-amber-950 bg-amber-50 px-4 py-1.5 text-sm font-semibold text-amber-950 shadow-[0_3px_0_#451a03] hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300'
+const pill = 'pointer-events-auto rounded-full border-2 border-amber-950 bg-amber-50 px-4 py-1.5 text-sm font-semibold text-amber-950 shadow-[0_3px_0_#451a03] hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 aria-pressed:bg-amber-400'
 const VENUE_ID = Number(process.env.NEXT_PUBLIC_VENUE_ID ?? 1)
 
-export function Venue({ bundled, flyover: autoFlyover = false }: { bundled: { manifest: Manifest; offers: Offer[] }; flyover?: boolean }) {
+// demo: play the flyover, then open the first featured activity and book it (the wallet still asks you
+// to approve), then open the evidence panel. For screen recording: /?demo
+export function Venue({ bundled, flyover: autoFlyover = false, demo = false }: { bundled: { manifest: Manifest; offers: Offer[] }; flyover?: boolean; demo?: boolean }) {
   const { data, refetch, isFetching } = useVenue(VENUE_ID, bundled)
   const [selected, setSelected] = useState<string | null>(null)
-  const [flyover, setFlyover] = useState(autoFlyover)
+  const [flyover, setFlyover] = useState(autoFlyover || demo)
   const [kit, setKit] = useState<[number, number, boolean] | null>(null)
+  const [evidence, setEvidence] = useState(false)
+  const [picked, setPicked] = useState<Offer | null>(null)
+  const [booking, setBooking] = useState<Booking | null>(null)
+  const [demoStep, setDemoStep] = useState<'flyover' | 'booking' | 'done'>(demo ? 'flyover' : 'done')
   const prices = useMemo(
     () => Object.fromEntries((data?.manifest.activities ?? []).map((a) => [a.activityId, priceLabel(data!.offers.filter((o) => a.offerIds.includes(o.offerId) && o.active !== false).map((o) => o.price))])),
     [data],
@@ -36,7 +43,12 @@ export function Venue({ bundled, flyover: autoFlyover = false }: { bundled: { ma
         selectedActivityId={selected}
         onSelectActivity={(id) => setSelected((s) => (s === id ? null : id))}
         playFlyover={flyover}
-        onFlyoverEnd={() => setFlyover(false)}
+        onFlyoverEnd={() => {
+          setFlyover(false)
+          if (demoStep !== 'flyover') return
+          setDemoStep('booking')
+          setTimeout(() => setSelected(data.manifest.flyover?.[0] ?? data.manifest.activities[0].activityId), 600)
+        }}
         prices={prices}
         onKit={(a, b, done) => setKit([a, b, done])}
       />
@@ -57,8 +69,29 @@ export function Venue({ bundled, flyover: autoFlyover = false }: { bundled: { ma
         >
           {flyover ? 'Stop flyover' : 'Play flyover'}
         </button>
+        <button type="button" className={pill} aria-pressed={evidence} onClick={() => setEvidence((e) => !e)}>
+          Evidence
+        </button>
       </div>
-      {activity && !flyover && <ActivityCard key={activity.activityId} activity={activity} offers={data.offers} venueName={data.manifest.name} onClose={() => setSelected(null)} />}
+      {evidence && <Evidence source={data.source} offer={picked} booking={booking} onClose={() => setEvidence(false)} />}
+      {activity && !flyover && (
+        <ActivityCard
+          key={activity.activityId}
+          activity={activity}
+          offers={data.offers}
+          venueName={data.manifest.name}
+          onClose={() => setSelected(null)}
+          onPick={setPicked}
+          autoBook={demoStep === 'booking'}
+          onBooked={(b) => {
+            setBooking(b)
+            if (demoStep === 'booking' && b.receiptBlobId) {
+              setDemoStep('done')
+              setEvidence(true)
+            }
+          }}
+        />
+      )}
     </div>
   )
 }

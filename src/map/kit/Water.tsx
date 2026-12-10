@@ -44,6 +44,11 @@ void main() {
   float f = fract(d * 0.9 + uTime * 0.3);
   float wave = (smoothstep(0.7 - soft, 0.7, f) - smoothstep(0.8, 0.8 + soft, f)) * (1.0 - smoothstep(0.5, 1.8, d)) * (1.0 - smoothstep(0.15, 0.4, aa));
   col = mix(col, uFoam, clamp(rim + wave * 0.9, 0.0, 1.0));
+  // Sun glints: small dots that twinkle on open water, faded out when zoomed far away.
+  vec2 g = vXZ / (1.6 * k);
+  float h = fract(sin(dot(floor(g), vec2(12.9898, 78.233))) * 43758.5453);
+  float glint = (1.0 - smoothstep(0.05, 0.11, length(fract(g) - 0.5))) * step(0.97, 0.5 + 0.5 * sin(uTime * 1.7 + h * 40.0));
+  col = mix(col, uFoam, glint * step(0.3, deep) * (1.0 - smoothstep(0.08, 0.25, aa)));
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

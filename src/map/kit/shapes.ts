@@ -328,24 +328,75 @@ export const kit = {
 }
 export type KitName = keyof typeof kit
 
-// Buildings from real footprints (OpenStreetMap outlines): walls extruded to `height`, roof coloured,
-// sunk to the lowest ground under the outline so they never float. All merged into one geometry.
+// Buildings from real footprints (OpenStreetMap outlines), all merged into one geometry:
+// walls extruded to `height` and sunk to the lowest ground under the outline so they never float,
+// a glass band per storey, and a roof: a hip roof over near-rectangular outlines, a raised slab otherwise.
 export type Footprint = { ring: [number, number][]; height: number; roof: string }
-export function footprintGeometry(list: Footprint[], wall: string, ground: (x: number, z: number) => number) {
-  const wc = new Color(wall)
-  const rc = new Color()
-  const parts = list.map((f) => {
-    const base = Math.min(...f.ring.map(([x, z]) => ground(x, z))) - 0.4
-    const g = new ExtrudeGeometry(new Shape(f.ring.map(([x, z]) => new Vector2(x, -z))), { depth: f.height + 0.4, bevelEnabled: false })
-      .rotateX(-Math.PI / 2)
-      .translate(0, base, 0)
-    g.deleteAttribute('uv')
-    rc.set(f.roof)
-    const col = new Float32Array(g.attributes.position.count * 3)
-    for (const grp of g.groups) for (let i = grp.start; i < grp.start + grp.count; i++) (grp.materialIndex === 0 ? rc : wc).toArray(col, i * 3)
-    g.setAttribute('color', new Float32BufferAttribute(col, 3))
-    g.clearGroups()
-    return g
-  })
+type XZ = [number, number]
+
+const area = (r: XZ[]) => Math.abs(r.reduce((s, p, i) => s + p[0] * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * p[1], 0) / 2)
+
+// Extruded outline from y0 to y1, coloured: cap colour for top and bottom, side colour for the walls.
+function prism(ring: XZ[], y0: number, y1: number, cap: string, side: string) {
+  const g = new ExtrudeGeometry(new Shape(ring.map(([x, z]) => new Vector2(x, -z))), { depth: y1 - y0, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, y0, 0)
+  g.deleteAttribute('uv')
+  const [cc, sc] = [new Color(cap), new Color(side)]
+  const col = new Float32Array(g.attributes.position.count * 3)
+  for (const grp of g.groups) for (let i = grp.start; i < grp.start + grp.count; i++) (grp.materialIndex === 0 ? cc : sc).toArray(col, i * 3)
+  g.setAttribute('color', new Float32BufferAttribute(col, 3))
+  g.clearGroups()
+  return g
+}
+
+// Hip roof over the outline's oriented bounding box (principal axis of its corners), with an overhang.
+function hipRoof(ring: XZ[], y: number, color: string) {
+  const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length
+  const cz = ring.reduce((s, p) => s + p[1], 0) / ring.length
+  let [sxx, szz, sxz] = [0, 0, 0]
+  for (const [x, z] of ring) [sxx, szz, sxz] = [sxx + (x - cx) ** 2, szz + (z - cz) ** 2, sxz + (x - cx) * (z - cz)]
+  const a = 0.5 * Math.atan2(2 * sxz, sxx - szz)
+  const u: XZ = [Math.cos(a), Math.sin(a)]
+  const v: XZ = [-Math.sin(a), Math.cos(a)]
+  const pu = ring.map(([x, z]) => (x - cx) * u[0] + (z - cz) * u[1])
+  const pv = ring.map(([x, z]) => (x - cx) * v[0] + (z - cz) * v[1])
+  const [u0, u1, v0, v1] = [Math.min(...pu), Math.max(...pu), Math.min(...pv), Math.max(...pv)]
+  if (area(ring) / ((u1 - u0) * (v1 - v0)) < 0.82) return null // not rectangular enough for a pitched roof
+  const o = 0.45
+  let [hu, hv] = [(u1 - u0) / 2 + o, (v1 - v0) / 2 + o]
+  let [ax, bx] = [u, v]
+  if (hv > hu) [hu, hv, ax, bx] = [hv, hu, v, u] // ridge runs along the long side
+  const mid: XZ = [cx + ((u0 + u1) / 2) * u[0] + ((v0 + v1) / 2) * v[0], cz + ((u0 + u1) / 2) * u[1] + ((v0 + v1) / 2) * v[1]]
+  const at = (s: number, t: number, h: number) => [mid[0] + s * ax[0] + t * bx[0], y + h, mid[1] + s * ax[1] + t * bx[1]]
+  const rise = hv * 0.62
+  const ridge = hu - hv
+  const [A, B, C, D] = [at(-hu, hv, 0), at(hu, hv, 0), at(hu, -hv, 0), at(-hu, -hv, 0)]
+  const [R1, R2] = [at(-ridge, 0, rise), at(ridge, 0, rise)]
+  const pos: number[] = []
+  // Each face wound so its normal points up and out.
+  for (const [p, q, r] of [[A, B, R2], [A, R2, R1], [C, D, R1], [C, R1, R2], [B, C, R2], [D, A, R1]]) {
+    const n = (q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2])
+    pos.push(...(n >= 0 ? [...p, ...q, ...r] : [...p, ...r, ...q]))
+  }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3))
+  g.computeVertexNormals()
+  return paint(g, color)
+}
+
+export function footprintGeometry(list: Footprint[], wall: string, glass: string, ground: (x: number, z: number) => number) {
+  const parts: BufferGeometry[] = []
+  for (const f of list) {
+    const base = Math.min(...f.ring.map(([x, z]) => ground(x, z)))
+    const top = base + f.height
+    parts.push(prism(f.ring, base - 0.4, top, wall, wall))
+    // Glass band per storey, set a few centimetres proud of the wall.
+    const cx = f.ring.reduce((s, p) => s + p[0], 0) / f.ring.length
+    const cz = f.ring.reduce((s, p) => s + p[1], 0) / f.ring.length
+    const r = Math.min(...f.ring.map(([x, z]) => Math.hypot(x - cx, z - cz)))
+    const grow = 1 + 0.07 / Math.max(r, 1)
+    const proud = f.ring.map(([x, z]) => [cx + (x - cx) * grow, cz + (z - cz) * grow] as XZ)
+    for (let y = base + 1.1; y + 1.2 < top; y += 3.2) parts.push(prism(proud, y, y + 0.9, glass, glass))
+    parts.push(hipRoof(f.ring, top, f.roof) ?? prism(f.ring.map(([x, z]) => [cx + (x - cx) * 1.02, cz + (z - cz) * 1.02] as XZ), top, top + 0.5, f.roof, f.roof))
+  }
   return merge(...parts)
 }

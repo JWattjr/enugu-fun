@@ -126,6 +126,7 @@ pnpm dev                      # http://localhost:3000
 | `node --env-file=.env.local scripts/deploy.ts` | Deploys EnuguFun (testnet was deployed with Arc Studio) |
 | `node --env-file=.env.local scripts/seed.ts` | Uploads the map pieces, manifest and offers to Walrus, then sets the venue, pointer and prices on Arc |
 | `node --env-file=.env.local scripts/e2e.ts [offerId]` | Runs the whole flow: purchase, receipt, check-in and review, with every check |
+| `.\scripts\vercel-secrets.ps1` | Adds `OPERATOR_PRIVATE_KEY` and `STAFF_CODE` from `.env.local` to the linked Vercel project (run it yourself) |
 | `node scripts/warm.ts <site URL>` | After each deploy: reads the offers and map pieces once through the site, so visitors get them from the CDN instead of a cold Walrus aggregator |
 | `/dev/export` (in the running app) | Previews and downloads every map piece as `.glb` |
 

@@ -89,7 +89,7 @@ export async function POST(req: Request) {
       issuedAt: new Date(Number(block.timestamp) * 1000).toISOString(),
     }
     const json = JSON.stringify(receipt)
-    const stored = await storeBlob(json)
+    const stored = await storeBlob(json, { permanent: true })
 
     try {
       const hash = await operatorClient().writeContract({ ...c, functionName: 'issueReceipt', args: [ticketId, blobIdToHex(stored.blobId), keccak256(toBytes(json))], ...(await fees()) })

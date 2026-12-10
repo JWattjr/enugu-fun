@@ -2,9 +2,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useConnection, usePublicClient, useSwitchChain, useWriteContract } from 'wagmi'
 import type { ReceiptResponse } from '@/app/api/receipt/route'
+import type { Stats } from '@/app/api/stats/route'
 import { contract } from '@/lib/contract'
 import { chain, links } from '@/lib/networks'
-import { type Offer, priceLabel } from '@/lib/venue'
+import { type Offer, priceLabel, useStats } from '@/lib/venue'
 import type { Activity } from '@/map/VenueMap'
 import { Connect } from './Connect'
 import type { Booking } from './Evidence'
@@ -28,9 +29,9 @@ export function rememberPurchase(hash: string) {
   if (!list.includes(hash)) localStorage.setItem('enugu:purchases', JSON.stringify([hash, ...list].slice(0, 50)))
 }
 
-function friendly(e: unknown) {
+export function friendly(e: unknown) {
   const m = (e as { shortMessage?: string; message?: string }).shortMessage ?? (e as Error).message ?? String(e)
-  if (/reject|denied|cancel/i.test(m)) return 'You cancelled the payment in your wallet.'
+  if (/reject|denied|cancel/i.test(m)) return 'You cancelled it in your wallet.'
   if (/insufficient funds|exceeds the balance/i.test(m)) return 'Not enough test USDC for this price plus gas. Get some at faucet.circle.com (Arc Testnet).'
   return m.split('\n')[0]
 }
@@ -53,6 +54,7 @@ export function ActivityCard(props: {
   const [pick, setPick] = useState(options.find((o) => o.active !== false)?.offerId ?? options[0]?.offerId)
   const [state, setState] = useState<Step>({ step: 'idle' })
   const offer = options.find((o) => o.offerId === pick)
+  const reviews = useStats().data?.reviews.filter((r) => activity.offerIds.includes(r.offerId)) ?? []
   const busy = state.step === 'wallet' || state.step === 'settling' || state.step === 'receipt'
   useEffect(() => props.onPick?.(offer ?? null), [offer]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -110,6 +112,7 @@ export function ActivityCard(props: {
       </div>
       <p className="text-sm">{activity.description}</p>
       <p className="mt-1 text-xs font-semibold">{priceLabel(options.filter((o) => o.active !== false).map((o) => o.price))}</p>
+      {reviews.length > 0 && <Verified reviews={reviews} />}
 
       <fieldset className="mt-3 space-y-1.5" disabled={busy}>
         <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-amber-900">Options · demo prices</legend>
@@ -170,5 +173,22 @@ export function ActivityCard(props: {
         )}
       </div>
     </section>
+  )
+}
+
+// Reviews from tickets that staff checked in (the contract accepts no others), each stored on Walrus.
+function Verified({ reviews }: { reviews: Stats['reviews'] }) {
+  const avg = reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
+  const counts = new Map<string, number>()
+  for (const r of reviews) for (const t of r.tags) counts.set(t, (counts.get(t) ?? 0) + 1)
+  const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 3)
+  return (
+    <p className="mt-1 text-xs" title="Only tickets that staff checked in can be reviewed. Each review is stored on Walrus and anchored on Arc.">
+      <span className="font-semibold">Verified visits · demo:</span> <span className="text-amber-600">★</span> {avg.toFixed(1)} of 5 from {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}
+      {top.length > 0 && ` · ${top.map(([t, n]) => (n > 1 ? `${t} ×${n}` : t)).join(', ')}`} ·{' '}
+      <a className={link} href={links.blob(reviews.at(-1)!.blobId)} target="_blank" rel="noreferrer">
+        latest on Walrus
+      </a>
+    </p>
   )
 }

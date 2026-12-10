@@ -141,7 +141,8 @@
         "offer16": "2b64c07612a181f06092b3ec1b5b18d2792789b5cce2b45fe89c5d024a7eef7f",
         "offer17": "3c5a86293d188e477c04d3a0cf0a47e643005c3756bad2a82dd073eb3bdc4fcd",
         "offer18": "89ee6f88d3f8d64bb2b255e878c4aa2afbcd59f0e154aef4a4c1e6c638365456"
-      }
+      },
+      "demoBuyer": "0xEA8B6d8e673237ee6544f55867EEc31B8079D455"
     }
   }
 }

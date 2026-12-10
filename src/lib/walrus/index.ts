@@ -68,10 +68,13 @@ async function sdk() {
   return { client, signer, giveToVenue }
 }
 
-export async function storeBlob(data: Uint8Array | string): Promise<Stored> {
-  if (walrus.publisher) return fromPublisher(await publish(publisherUrl('blobs'), bytes(data) as BodyInit))
+// permanent: nobody, not even the owner (the venue), can delete the blob before it expires. Used for
+// receipts and reviews; the venue's own map and offers stay deletable so it can replace them.
+// For content already stored as permanent, the publisher answers alreadyCertified and charges nothing.
+export async function storeBlob(data: Uint8Array | string, { permanent = false } = {}): Promise<Stored> {
+  if (walrus.publisher) return fromPublisher(await publish(publisherUrl('blobs') + (permanent ? '&permanent=true' : ''), bytes(data) as BodyInit))
   const { client, signer, giveToVenue } = await sdk()
-  const { blobId, blobObject } = await client.walrus.writeBlob({ blob: bytes(data), deletable: true, epochs: walrus.epochs, signer })
+  const { blobId, blobObject } = await client.walrus.writeBlob({ blob: bytes(data), deletable: !permanent, epochs: walrus.epochs, signer })
   return { blobId, objectId: await giveToVenue(blobObject as unknown as BlobObject), endEpoch: null, fresh: true }
 }
 

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { formatUnits } from 'viem'
 import { usePublicClient } from 'wagmi'
+import type { Stats } from '@/app/api/stats/route'
 import type { Manifest } from '@/map/VenueMap'
 import { hexToBlobId, ZERO32 } from './blobId'
 import { contract } from './contract'
@@ -34,6 +35,10 @@ async function json<T>(path: string): Promise<T> {
   if (!res.ok) throw new Error(`${path} returned ${res.status}`)
   return res.json()
 }
+
+// Bookings and verified-visit reviews for this venue: /api/stats reads them from Arc and checks each
+// review's bytes on Walrus against its anchor.
+export const useStats = () => useQuery<Stats>({ queryKey: ['stats'], queryFn: () => json<Stats>('/api/stats'), staleTime: 15_000 })
 
 // The venue as published: manifest pointer and offer prices from Arc, their JSON from Walrus (through
 // our /api/walrus proxy). If any of that fails the bundled copy is used, and the source says why.

@@ -1,0 +1,56 @@
+[
+  {
+    "offerId": 1,
+    "venueId": 1,
+    "activityId": "paddle-boats",
+    "option": "30 minutes",
+    "price": 0.25,
+    "terms": "Life jackets must be worn. Children under 12 ride with an adult. Boats return to the jetty by sunset. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 2,
+    "venueId": 1,
+    "activityId": "paddle-boats",
+    "option": "1 hour",
+    "price": 0.4,
+    "terms": "Life jackets must be worn. Children under 12 ride with an adult. Boats return to the jetty by sunset. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 3,
+    "venueId": 1,
+    "activityId": "horse-riding",
+    "option": "Paddock ride, 15 minutes",
+    "price": 0.3,
+    "terms": "Closed shoes required. A handler stays with every rider. Rides pause in heavy rain. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 4,
+    "venueId": 1,
+    "activityId": "horse-riding",
+    "option": "Guided ride, 45 minutes",
+    "price": 0.75,
+    "terms": "Closed shoes required. A handler stays with every rider. Rides pause in heavy rain. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 5,
+    "venueId": 1,
+    "activityId": "archery",
+    "option": "10 arrows",
+    "price": 0.1,
+    "terms": "A coach is present at all times. Stay behind the shooting line until called. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 6,
+    "venueId": 1,
+    "activityId": "archery",
+    "option": "30 arrows with coaching",
+    "price": 0.35,
+    "terms": "A coach is present at all times. Stay behind the shooting line until called. Demo price for an illustrative booking.",
+    "version": 1
+  }
+]

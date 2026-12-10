@@ -64,7 +64,8 @@ export function useVenue(venueId: number, bundled: { manifest: Manifest; offers:
         )
         return { manifest, offers, source: { kind: 'walrus', manifestBlobId, offersFromWalrus: fromWalrus } }
       } catch (e) {
-        return { ...bundled, source: { kind: 'bundled', reason: (e as Error).message } }
+        const reason = (e as { shortMessage?: string }).shortMessage ?? (e as Error).message.split('\n')[0]
+        return { ...bundled, source: { kind: 'bundled', reason } }
       }
     },
   })

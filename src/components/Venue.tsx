@@ -10,7 +10,7 @@ const pill = 'pointer-events-auto rounded-full border-2 border-amber-950 bg-ambe
 const VENUE_ID = Number(process.env.NEXT_PUBLIC_VENUE_ID ?? 1)
 
 export function Venue({ bundled, flyover: autoFlyover = false }: { bundled: { manifest: Manifest; offers: Offer[] }; flyover?: boolean }) {
-  const { data } = useVenue(VENUE_ID, bundled)
+  const { data, refetch, isFetching } = useVenue(VENUE_ID, bundled)
   const [selected, setSelected] = useState<string | null>(null)
   const [flyover, setFlyover] = useState(autoFlyover)
   const [kit, setKit] = useState<[number, number, boolean] | null>(null)
@@ -40,7 +40,7 @@ export function Venue({ bundled, flyover: autoFlyover = false }: { bundled: { ma
         prices={prices}
         onKit={(a, b, done) => setKit([a, b, done])}
       />
-      <Source source={data.source} kit={kit} />
+      <Source source={data.source} kit={kit} retrying={isFetching} onRetry={() => void refetch()} />
       <div className="pointer-events-none absolute right-3 top-3 z-40 flex justify-end gap-2">
         {selected && (
           <button type="button" className={pill} onClick={() => setSelected(null)}>
@@ -66,7 +66,7 @@ export function Venue({ bundled, flyover: autoFlyover = false }: { bundled: { ma
 const link = 'underline decoration-amber-900/40 underline-offset-2 hover:decoration-amber-900'
 
 // Where the map came from: Walrus via the pointer on Arc, or the bundled copy (and why).
-function Source({ source, kit }: { source: VenueSource; kit: [number, number, boolean] | null }) {
+function Source({ source, kit, retrying, onRetry }: { source: VenueSource; kit: [number, number, boolean] | null; retrying: boolean; onRetry: () => void }) {
   return (
     <p className="absolute left-3 top-3 z-40 max-w-[calc(100%-12rem)] rounded-xl border-2 border-amber-950 bg-amber-50/95 px-3 py-1.5 text-xs leading-snug text-amber-950">
       {source.kind === 'walrus' ? (
@@ -82,7 +82,12 @@ function Source({ source, kit }: { source: VenueSource; kit: [number, number, bo
           {kit && (!kit[2] ? ` · loading the Walrus kit ${kit[0]}/${kit[1]}` : kit[0] === kit[1] ? ` · all ${kit[1]} piece types from the Walrus kit` : ` · ${kit[0]}/${kit[1]} piece types from the Walrus kit, the rest from code`)}
         </>
       ) : (
-        <>Showing the bundled copy: {source.reason}</>
+        <>
+          Showing the bundled copy ({source.reason}){' '}
+          <button type="button" className={link} disabled={retrying} onClick={onRetry}>
+            {retrying ? 'Retrying…' : 'Retry Arc and Walrus'}
+          </button>
+        </>
       )}
     </p>
   )

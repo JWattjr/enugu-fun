@@ -1,15 +1,17 @@
 // Server-side Arc access for API routes. The operator key is a server-only env var (no NEXT_PUBLIC_
 // prefix), so it is never bundled into client code even if this module were imported there.
-import { createPublicClient, createWalletClient, type Hex, http, parseGwei } from 'viem'
+import { createPublicClient, createWalletClient, fallback, type Hex, http, parseGwei } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { chain } from './networks'
 
-export const publicClient = createPublicClient({ chain, transport: http() })
+// Every official Arc endpoint, tried in order.
+const transport = fallback(chain.rpcUrls.default.http.map((url) => http(url)))
+export const publicClient = createPublicClient({ chain, transport })
 
 export function operatorClient() {
   const key = process.env.OPERATOR_PRIVATE_KEY
   if (!key) throw new Error('OPERATOR_PRIVATE_KEY is not set')
-  return createWalletClient({ account: privateKeyToAccount(key as Hex), chain, transport: http() })
+  return createWalletClient({ account: privateKeyToAccount(key as Hex), chain, transport })
 }
 
 // Arc's protocol floor is 20 gwei; below it a transaction can sit pending forever.

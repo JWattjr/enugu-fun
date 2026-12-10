@@ -2,55 +2,163 @@
   {
     "offerId": 1,
     "venueId": 1,
-    "activityId": "paddle-boats",
-    "option": "30 minutes",
-    "price": 0.25,
-    "terms": "Life jackets must be worn. Children under 12 ride with an adult. Boats return to the jetty by sunset. Demo price for an illustrative booking.",
+    "activityId": "swimming-pool",
+    "option": "Day pass",
+    "price": 0.2,
+    "terms": "Swimwear only in the water. Children under 12 swim with an adult. Demo price for an illustrative booking.",
     "version": 1
   },
   {
     "offerId": 2,
     "venueId": 1,
-    "activityId": "paddle-boats",
-    "option": "1 hour",
-    "price": 0.4,
-    "terms": "Life jackets must be worn. Children under 12 ride with an adult. Boats return to the jetty by sunset. Demo price for an illustrative booking.",
+    "activityId": "tennis",
+    "option": "Court, 1 hour",
+    "price": 0.2,
+    "terms": "Non-marking shoes on court. Booking holds the court for one hour. Demo price for an illustrative booking.",
     "version": 1
   },
   {
     "offerId": 3,
     "venueId": 1,
-    "activityId": "horse-riding",
-    "option": "Paddock ride, 15 minutes",
-    "price": 0.3,
-    "terms": "Closed shoes required. A handler stays with every rider. Rides pause in heavy rain. Demo price for an illustrative booking.",
+    "activityId": "basketball",
+    "option": "Court, 1 hour",
+    "price": 0.1,
+    "terms": "Ball provided. Booking holds the court for one hour. Demo price for an illustrative booking.",
     "version": 1
   },
   {
     "offerId": 4,
     "venueId": 1,
-    "activityId": "horse-riding",
-    "option": "Guided ride, 45 minutes",
-    "price": 0.75,
-    "terms": "Closed shoes required. A handler stays with every rider. Rides pause in heavy rain. Demo price for an illustrative booking.",
+    "activityId": "volleyball",
+    "option": "Court, 1 hour",
+    "price": 0.1,
+    "terms": "Ball provided. Booking holds the court for one hour. Demo price for an illustrative booking.",
     "version": 1
   },
   {
     "offerId": 5,
     "venueId": 1,
-    "activityId": "archery",
-    "option": "10 arrows",
-    "price": 0.1,
-    "terms": "A coach is present at all times. Stay behind the shooting line until called. Demo price for an illustrative booking.",
+    "activityId": "boat-rides",
+    "option": "Lake cruise, 30 minutes",
+    "price": 0.4,
+    "terms": "Life jackets must be worn. Children under 12 ride with an adult. Boats return by sunset. Demo price for an illustrative booking.",
     "version": 1
   },
   {
     "offerId": 6,
     "venueId": 1,
-    "activityId": "archery",
-    "option": "30 arrows with coaching",
+    "activityId": "boat-rides",
+    "option": "Paddle boat, 1 hour",
+    "price": 0.3,
+    "terms": "Life jackets must be worn. Children under 12 ride with an adult. Boats return by sunset. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 7,
+    "venueId": 1,
+    "activityId": "fishing",
+    "option": "Rod hire, 2 hours",
+    "price": 0.2,
+    "terms": "Catch and release only. Stay on the bank. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 8,
+    "venueId": 1,
+    "activityId": "quad-bikes",
+    "option": "15 minutes",
     "price": 0.35,
+    "terms": "Helmet and closed shoes required. Riders must be 16 or older. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 9,
+    "venueId": 1,
+    "activityId": "quad-bikes",
+    "option": "30 minutes",
+    "price": 0.6,
+    "terms": "Helmet and closed shoes required. Riders must be 16 or older. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 10,
+    "venueId": 1,
+    "activityId": "horse-riding",
+    "option": "Paddock ride, 15 minutes",
+    "price": 0.3,
+    "terms": "Closed shoes required. A handler stays with every rider. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 11,
+    "venueId": 1,
+    "activityId": "horse-riding",
+    "option": "Guided ride, 45 minutes",
+    "price": 0.75,
+    "terms": "Closed shoes required. A handler stays with every rider. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 12,
+    "venueId": 1,
+    "activityId": "archery",
+    "option": "20 arrows with a coach",
+    "price": 0.25,
     "terms": "A coach is present at all times. Stay behind the shooting line until called. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 13,
+    "venueId": 1,
+    "activityId": "paintball",
+    "option": "100 paintballs",
+    "price": 0.5,
+    "terms": "Masks on at all times inside the netting. Players must be 12 or older. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 14,
+    "venueId": 1,
+    "activityId": "climbing-wall",
+    "option": "3 climbs with belay",
+    "price": 0.25,
+    "terms": "Harness and helmet provided. An instructor belays every climb. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 15,
+    "venueId": 1,
+    "activityId": "upside-down-house",
+    "option": "Entry",
+    "price": 0.15,
+    "terms": "Guided entry in small groups. No running on the ceiling. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 16,
+    "venueId": 1,
+    "activityId": "cycling",
+    "option": "Bike hire, 1 hour",
+    "price": 0.15,
+    "terms": "Helmets provided. Ride on the road, not on the lawns. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 17,
+    "venueId": 1,
+    "activityId": "spa",
+    "option": "60-minute massage",
+    "price": 0.9,
+    "terms": "Arrive 10 minutes early. Tell the therapist about any health conditions. Demo price for an illustrative booking.",
+    "version": 1
+  },
+  {
+    "offerId": 18,
+    "venueId": 1,
+    "activityId": "spa",
+    "option": "Facial",
+    "price": 0.7,
+    "terms": "Arrive 10 minutes early. Tell the therapist about any health conditions. Demo price for an illustrative booking.",
     "version": 1
   }
 ]

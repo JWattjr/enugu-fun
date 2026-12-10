@@ -1,10 +1,10 @@
 'use client'
 import { CameraControls, Html, Outlines, PerformanceMonitor } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import { Box3, type Group, MathUtils, type Material, type Mesh, NeutralToneMapping, Vector3 } from 'three'
 import { type Builders, type Piece, Pieces } from './kit/Pieces'
-import { kit, type Palette, palette as basePalette } from './kit/shapes'
+import { footprintGeometry, kit, type Palette, palette as basePalette } from './kit/shapes'
 import { Lights, OUTLINE, OUTLINE_PX, styles } from './kit/style'
 import { groundHeight, pathsGeometry, type Terrain, terrainGeometry } from './kit/terrain'
 import { Water } from './kit/Water'
@@ -15,6 +15,7 @@ export type Activity = {
   activityId: string
   name: string
   description: string
+  icon?: string
   spot: V3 // marker position; y is height above the ground
   cameraTarget: { position: V3; lookAt: V3 }
   offerIds: number[]
@@ -25,9 +26,11 @@ export type Manifest = {
   version: number
   kit: { quiltId: string | null; version: number }
   palette: Partial<Palette>
-  terrain: Terrain
+  terrain: Terrain // in metres
   pieces: Piece[]
   activities: Activity[]
+  flyover?: string[] // activityIds the intro flyover visits, in order
+  credits?: string // shown on the map, e.g. map data attribution
 }
 
 export type VenueMapProps = {
@@ -43,6 +46,7 @@ export type VenueMapProps = {
 const builders: Builders = { ...kit, ...nikeLake }
 const style = styles.toon
 const FOV = 32
+const ground0 = (g: (x: number, z: number) => number, x: number, z: number) => Math.max(g(x, z), 0)
 
 export function VenueMap(props: VenueMapProps) {
   const { manifest } = props
@@ -51,6 +55,7 @@ export function VenueMap(props: VenueMapProps) {
   const [dpr, setDpr] = useState(mobile ? 1 : 1.5)
   const palette = useMemo(() => ({ ...basePalette, ...manifest.palette }), [manifest])
   const ground = useMemo(() => groundHeight(manifest.terrain), [manifest])
+  const span = Math.max(...manifest.terrain.size)
   // Markers mount into this stable wrapper; drei's default target changes after mount and drops them.
   const wrap = useRef<HTMLDivElement>(null!)
   return (
@@ -58,16 +63,17 @@ export function VenueMap(props: VenueMapProps) {
       <Canvas
         shadows={mobile ? false : 'percentage'}
         dpr={dpr}
-        camera={{ position: [40, 40, 66], fov: FOV, near: 1, far: 600 }}
+        camera={{ position: [span * 0.5, span * 0.6, span], fov: FOV, near: Math.max(0.3, span / 3000), far: span * 5 }}
         gl={{ toneMapping: NeutralToneMapping }}
         style={{ background: style.sky, touchAction: 'none' }}
       >
         <PerformanceMonitor onDecline={() => setDpr(1)} />
         <World manifest={manifest} palette={palette} ground={ground} mobile={mobile} />
-        <Markers activities={manifest.activities} ground={ground} selected={props.selectedActivityId} onSelect={props.onSelectActivity} prices={props.prices} portal={wrap} />
+        <Markers activities={manifest.activities} ground={ground} span={span} selected={props.selectedActivityId} onSelect={props.onSelectActivity} prices={props.prices} portal={wrap} />
         <CameraRig manifest={manifest} selected={props.selectedActivityId} playFlyover={props.playFlyover} onFlyoverEnd={props.onFlyoverEnd} />
         {process.env.NODE_ENV !== 'production' && <DevHandle />}
       </Canvas>
+      {manifest.credits && <p className="pointer-events-none absolute bottom-1 right-2 text-[10px] text-amber-950/80">{manifest.credits}</p>}
     </div>
   )
 }
@@ -89,17 +95,30 @@ function World({ manifest, palette, ground, mobile }: { manifest: Manifest; pale
   }, [material])
   const terrain = useMemo(() => terrainGeometry(palette, manifest.terrain), [palette, manifest])
   const paths = useMemo(() => pathsGeometry(palette, manifest.terrain), [palette, manifest])
-  const still = useMemo(() => manifest.pieces.filter((p) => !p.motion), [manifest])
+  // Buildings with a real footprint merge into one mesh per source; 'house' roofs vary like a real street.
+  const buildings = useMemo(() => {
+    const roofs = [palette.roof, palette.rock, palette.woodDark, palette.dirt]
+    const bySource = new Map<string, Piece[]>()
+    for (const p of manifest.pieces) if (p.footprint) bySource.set(p.source, [...(bySource.get(p.source) ?? []), p])
+    return [...bySource.values()].map((list) =>
+      footprintGeometry(list.map((p, i) => ({ ring: p.footprint!, height: p.height ?? 4, roof: p.source === 'house' ? roofs[i % roofs.length] : palette.roof })), palette.wall, ground),
+    )
+  }, [manifest, palette, ground])
+  const still = useMemo(() => manifest.pieces.filter((p) => !p.motion && !p.footprint), [manifest])
   const moving = useMemo(() => manifest.pieces.filter((p) => p.motion && builders[p.source]), [manifest])
   const [w, d] = manifest.terrain.size
+  const span = Math.max(w, d)
   return (
     <>
-      <Lights style="toon" extent={Math.max(w, d) * 0.62} fog={[w * 1.1, w * 2.6]} shadowMap={mobile ? 1024 : 2048} />
-      <mesh geometry={terrain} material={material} receiveShadow>
-        <Outlines thickness={OUTLINE_PX} color={OUTLINE} />
-      </mesh>
+      <Lights style="toon" extent={span * 0.62} fog={[span * 1.1, span * 2.6]} shadowMap={mobile ? 1024 : 2048} />
+      <mesh geometry={terrain} material={material} receiveShadow />
       <mesh geometry={paths} material={pathMaterial} receiveShadow />
-      <Water lake={manifest.terrain.lake} palette={palette} look={style.water} />
+      <Water terrain={manifest.terrain} palette={palette} look={style.water} />
+      {buildings.map((g, i) => (
+        <mesh key={i} geometry={g} material={material} castShadow receiveShadow>
+          <Outlines thickness={OUTLINE_PX} color={OUTLINE} />
+        </mesh>
+      ))}
       <Pieces pieces={still} builders={builders} palette={palette} material={material} outline ground={ground} />
       {moving.map((p) => (
         <Moving key={p.id} piece={p} palette={palette} material={material} ground={ground} />
@@ -125,11 +144,11 @@ function Moving({ piece, palette, material, ground }: { piece: Piece; palette: P
       const a = t * m.speed
       const px = x + Math.cos(a) * m.radius
       const pz = z + Math.sin(a) * m.radius
-      g.position.set(px, Math.max(ground(px, pz), 0) + y + Math.abs(Math.sin(t * 7)) * 0.05, pz)
+      g.position.set(px, ground0(ground, px, pz) + y + Math.abs(Math.sin(t * 7)) * 0.05, pz)
       g.rotation.y = Math.atan2(-Math.cos(a) * m.speed, -Math.sin(a) * m.speed) // face the direction of travel
       legs.current.forEach((l, i) => l && (l.rotation.z = Math.sin(t * 7 + (i === 1 || i === 2 ? Math.PI : 0)) * 0.45))
     } else {
-      g.position.y = Math.max(ground(x, z), 0) + y + Math.sin(t * 1.6) * 0.05
+      g.position.y = ground0(ground, x, z) + y + Math.sin(t * 1.6) * 0.05
       g.rotation.z = Math.sin(t * 1.2) * 0.05
     }
   })
@@ -137,7 +156,7 @@ function Moving({ piece, palette, material, ground }: { piece: Piece; palette: P
   return (
     <group
       ref={ref}
-      position={[x, Math.max(ground(x, z), 0) + y, z]}
+      position={[x, ground0(ground, x, z) + y, z]}
       rotation={(piece.rotation ?? [0, 0, 0]).map(MathUtils.degToRad) as V3}
       scale={typeof s === 'number' ? [s, s, s] : s}
     >
@@ -154,35 +173,62 @@ function Moving({ piece, palette, material, ground }: { piece: Piece; palette: P
   )
 }
 
+// Markers: an icon when far away, the full label (name and price) when close, hovered, focused or selected.
 function Markers(props: {
   activities: Activity[]
   ground: (x: number, z: number) => number
+  span: number
   selected?: string | null
   onSelect?: (id: string) => void
   prices?: Record<string, string>
-  portal: React.RefObject<HTMLDivElement>
+  portal: RefObject<HTMLDivElement>
 }) {
+  const { activities, ground } = props
+  const camera = useThree((s) => s.camera)
   const [hover, setHover] = useState<string | null>(null)
-  return props.activities.map((a) => {
-    const [x, y, z] = a.spot
+  const [near, setNear] = useState<Record<string, boolean>>({})
+  const nearRef = useRef(near)
+  const spots = useMemo(() => activities.map((a) => new Vector3(a.spot[0], ground0(ground, a.spot[0], a.spot[2]) + a.spot[1], a.spot[2])), [activities, ground])
+  useFrame(() => {
+    let changed = false
+    const next = { ...nearRef.current }
+    activities.forEach((a, i) => {
+      const n = camera.position.distanceTo(spots[i]) < props.span * 0.32
+      if (next[a.activityId] !== n) {
+        next[a.activityId] = n
+        changed = true
+      }
+    })
+    if (changed) setNear((nearRef.current = next))
+  })
+  return activities.map((a, i) => {
     const on = a.activityId === props.selected
+    const full = on || hover === a.activityId || near[a.activityId] || !a.icon
+    const price = props.prices?.[a.activityId]
     return (
-      <group key={a.activityId} position={[x, Math.max(props.ground(x, z), 0), z]}>
-        <Halo on={on} visible={on || hover === a.activityId} />
-        <Html position={[0, y, 0]} center zIndexRange={[30, 0]} portal={props.portal}>
+      <group key={a.activityId} position={[spots[i].x, spots[i].y - a.spot[1], spots[i].z]}>
+        <Halo on={on} visible={on || hover === a.activityId} size={MathUtils.clamp(new Vector3(...a.cameraTarget.position).distanceTo(new Vector3(...a.cameraTarget.lookAt)) / 5, 3, props.span / 30)} />
+        <Html position={[0, a.spot[1], 0]} center zIndexRange={[30, 0]} portal={props.portal}>
           <div className="flex -translate-y-1/2 flex-col items-center">
             <button
               type="button"
               aria-pressed={on}
+              aria-label={`${a.name}${price ? `, ${price}` : ''}`}
+              title={a.name}
               onClick={() => props.onSelect?.(a.activityId)}
               onPointerEnter={() => setHover(a.activityId)}
               onPointerLeave={() => setHover(null)}
               onFocus={() => setHover(a.activityId)}
               onBlur={() => setHover(null)}
-              className={`flex cursor-pointer flex-col items-center whitespace-nowrap rounded-2xl border-2 border-amber-950 px-3 py-1.5 leading-tight text-amber-950 shadow-[0_3px_0_#451a03] transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 ${on ? 'bg-amber-400' : 'bg-amber-50'}`}
+              className={`flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-2xl border-2 border-amber-950 leading-tight text-amber-950 shadow-[0_3px_0_#451a03] transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 ${full ? 'px-3 py-1.5' : 'px-1.5 py-1'} ${on ? 'bg-amber-400' : 'bg-amber-50'}`}
             >
-              <span className="text-sm font-bold">{a.name}</span>
-              {props.prices?.[a.activityId] && <span className="text-xs">{props.prices[a.activityId]}</span>}
+              {a.icon && <span aria-hidden className="text-base">{a.icon}</span>}
+              {full && (
+                <span className="flex flex-col items-start">
+                  <span className="text-sm font-bold">{a.name}</span>
+                  {price && <span className="text-xs">{price}</span>}
+                </span>
+              )}
             </button>
             <span aria-hidden className="h-3 w-0.5 bg-amber-950" />
           </div>
@@ -193,12 +239,12 @@ function Markers(props: {
 }
 
 // Pulsing ring on the ground under a hovered or selected activity.
-function Halo({ on, visible }: { on: boolean; visible: boolean }) {
+function Halo({ on, visible, size }: { on: boolean; visible: boolean; size: number }) {
   const ref = useRef<Mesh>(null!)
-  useFrame(({ clock }) => ref.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 3) * 0.06))
+  useFrame(({ clock }) => ref.current.scale.setScalar(size * (1 + Math.sin(clock.elapsedTime * 3) * 0.06)))
   return (
-    <mesh ref={ref} visible={visible} rotation-x={-Math.PI / 2} position-y={0.14}>
-      <ringGeometry args={[2.6, 3.3, 48]} />
+    <mesh ref={ref} visible={visible} rotation-x={-Math.PI / 2} position-y={0.3}>
+      <ringGeometry args={[0.8, 1, 48]} />
       <meshBasicMaterial color={on ? '#f6b537' : '#fff7e0'} transparent opacity={0.85} depthWrite={false} toneMapped={false} />
     </mesh>
   )
@@ -208,6 +254,7 @@ function CameraRig({ manifest, selected, playFlyover, onFlyoverEnd }: { manifest
   const ref = useRef<CameraControls>(null!)
   const aspect = useThree((s) => s.size.width / s.size.height)
   const [w, d] = manifest.terrain.size
+  const span = Math.max(w, d)
 
   // Overview: a three-quarter view centred on the activities, far enough back that every marker fits.
   // Candidates look across and along the axis between the two farthest activities, always from the
@@ -220,10 +267,11 @@ function CameraRig({ manifest, selected, playFlyover, onFlyoverEnd }: { manifest
     const [ax, az] = pairs.reduce((m, v) => (Math.hypot(v[0], v[1]) > Math.hypot(m[0], m[1]) ? v : m), [1, 0])
     const flat = [[-az, ax], [ax, az]].map(([x, z]) => (z < 0 ? [-x, -z] : [x, z]))
     const tanV = Math.tan(MathUtils.degToRad(FOV / 2))
+    const margin = span * 0.06
     const fit = (dir: Vector3) => {
       const right = new Vector3(dir.z, 0, -dir.x).normalize()
-      const across = Math.max(...spots.map(([x, , z]) => Math.abs((x - cx) * right.x + (z - cz) * right.z))) + 14
-      const deep = Math.max(...spots.map(([x, , z]) => Math.abs((x - cx) * dir.x + (z - cz) * dir.z))) + 10
+      const across = Math.max(...spots.map(([x, , z]) => Math.abs((x - cx) * right.x + (z - cz) * right.z))) + margin * 1.4
+      const deep = Math.max(...spots.map(([x, , z]) => Math.abs((x - cx) * dir.x + (z - cz) * dir.z))) + margin
       return Math.max(across / (tanV * aspect), (deep * 0.8) / tanV)
     }
     const [dir, dist] = flat
@@ -231,13 +279,13 @@ function CameraRig({ manifest, selected, playFlyover, onFlyoverEnd }: { manifest
       .map((v) => [v, fit(v)] as const)
       .reduce((a, b) => (b[1] < a[1] ? b : a))
     const lookAt: V3 = [cx, 0, cz]
-    return { position: dir.clone().multiplyScalar(Math.min(150, dist)).add(new Vector3(...lookAt)).toArray() as V3, lookAt }
-  }, [aspect, manifest])
+    return { position: dir.clone().multiplyScalar(Math.min(span * 1.5, dist)).add(new Vector3(...lookAt)).toArray() as V3, lookAt }
+  }, [aspect, manifest, span])
   const placed = useRef(false)
 
   useEffect(() => {
-    ref.current.setBoundary(new Box3(new Vector3(-w / 2, -2, -d / 2), new Vector3(w / 2, 10, d / 2)))
-  }, [w, d])
+    ref.current.setBoundary(new Box3(new Vector3(-w / 2, -2, -d / 2), new Vector3(w / 2, span / 8, d / 2)))
+  }, [w, d, span])
 
   useEffect(() => {
     if (playFlyover) return
@@ -247,18 +295,20 @@ function CameraRig({ manifest, selected, playFlyover, onFlyoverEnd }: { manifest
     placed.current = true
   }, [selected, playFlyover, home, manifest])
 
-  // Scripted intro: drop in from high above, visit each activity with a slow drift, return to the overview.
+  // Scripted intro: drop in from high above, visit the featured activities with a slow drift, return.
   useEffect(() => {
     if (!playFlyover) return
     const c = ref.current
     let live = true
     const high = { position: home.position.map((v, i) => v * (i === 1 ? 2.2 : 1.5)) as V3, lookAt: home.lookAt }
+    const ids = manifest.flyover ?? manifest.activities.map((a) => a.activityId)
+    const shots = ids.map((id) => manifest.activities.find((a) => a.activityId === id)?.cameraTarget).filter((s) => s !== undefined)
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
     // Fixed shot timings (about 4 s each) so the recording is easy to cut.
     ;(async () => {
       await c.setLookAt(...high.position, ...high.lookAt, false)
       c.smoothTime = 0.8
-      for (const shot of [home, ...manifest.activities.map((a) => a.cameraTarget), home]) {
+      for (const shot of [home, ...shots, home]) {
         if (!live) return
         void c.setLookAt(...shot.position, ...shot.lookAt, true)
         await wait(2600)
@@ -275,5 +325,5 @@ function CameraRig({ manifest, selected, playFlyover, onFlyoverEnd }: { manifest
     }
   }, [playFlyover]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  return <CameraControls ref={ref} makeDefault minDistance={8} maxDistance={160} minPolarAngle={0.15} maxPolarAngle={1.25} dollyToCursor />
+  return <CameraControls ref={ref} makeDefault minDistance={6} maxDistance={span * 1.6} minPolarAngle={0.15} maxPolarAngle={1.25} dollyToCursor />
 }

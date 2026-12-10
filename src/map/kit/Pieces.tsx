@@ -14,6 +14,8 @@ export type Piece = {
   rotation?: [number, number, number]
   scale?: number | [number, number, number]
   motion?: Motion
+  footprint?: [number, number][] // buildings drawn from a real outline, in metres
+  height?: number
 }
 export type Builders = Record<string, (p: Palette) => BufferGeometry>
 

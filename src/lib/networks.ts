@@ -44,3 +44,11 @@ const networks = {
 
 export const chain = networks[NETWORK].chain
 export const walrus: WalrusConfig = networks[NETWORK].walrus
+
+// Explorer links for the evidence shown in the UI.
+export const links = {
+  tx: (hash: string) => `${chain.blockExplorers.default.url}/tx/${hash}`,
+  address: (address: string) => `${chain.blockExplorers.default.url}/address/${address}`,
+  blob: (blobId: string) => `${walrus.walruscan}/blob/${blobId}`,
+  suiObject: (id: string) => `${walrus.suiscan}/object/${id}`,
+}

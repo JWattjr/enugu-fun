@@ -2,16 +2,9 @@
 import { useMemo, useState } from 'react'
 import { contract } from '@/lib/contract'
 import { chain, walrus } from '@/lib/networks'
-import { type Offer, useVenue, type VenueSource } from '@/lib/venue'
+import { type Offer, priceLabel, useVenue, type VenueSource } from '@/lib/venue'
 import { type Manifest, VenueMap } from '@/map/VenueMap'
-
-const usdc = (n: number) => n.toFixed(2)
-export function priceLabel(prices: number[]) {
-  if (!prices.length) return 'Unavailable'
-  const lo = Math.min(...prices)
-  const hi = Math.max(...prices)
-  return `${lo === hi ? usdc(lo) : `${usdc(lo)}–${usdc(hi)}`} USDC · demo`
-}
+import { ActivityCard } from './ActivityCard'
 
 const pill = 'pointer-events-auto rounded-full border-2 border-amber-950 bg-amber-50 px-4 py-1.5 text-sm font-semibold text-amber-950 shadow-[0_3px_0_#451a03] hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300'
 const VENUE_ID = Number(process.env.NEXT_PUBLIC_VENUE_ID ?? 1)
@@ -65,13 +58,7 @@ export function Venue({ bundled, flyover: autoFlyover = false }: { bundled: { ma
           {flyover ? 'Stop flyover' : 'Play flyover'}
         </button>
       </div>
-      {activity && !flyover && (
-        <section aria-live="polite" className="absolute bottom-3 left-3 z-40 max-w-sm rounded-2xl border-2 border-amber-950 bg-amber-50 p-4 shadow-[0_4px_0_#451a03]">
-          <h2 className="text-lg font-bold">{activity.name}</h2>
-          <p className="text-sm">{activity.description}</p>
-          <p className="mt-1 text-sm font-semibold">{prices[activity.activityId]}</p>
-        </section>
-      )}
+      {activity && !flyover && <ActivityCard key={activity.activityId} activity={activity} offers={data.offers} venueName={data.manifest.name} onClose={() => setSelected(null)} />}
     </div>
   )
 }

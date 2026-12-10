@@ -21,6 +21,14 @@ export type VenueSource =
   | { kind: 'bundled'; reason: string }
 export type VenueData = { manifest: Manifest; offers: Offer[]; source: VenueSource }
 
+const usdc = (n: number) => n.toFixed(2)
+export function priceLabel(prices: number[]) {
+  if (!prices.length) return 'Unavailable'
+  const lo = Math.min(...prices)
+  const hi = Math.max(...prices)
+  return `${lo === hi ? usdc(lo) : `${usdc(lo)}–${usdc(hi)}`} USDC · demo`
+}
+
 async function json<T>(path: string): Promise<T> {
   const res = await fetch(path, { signal: AbortSignal.timeout(20_000) })
   if (!res.ok) throw new Error(`${path} returned ${res.status}`)

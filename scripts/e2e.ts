@@ -102,7 +102,8 @@ const reviewed =
   Number(after.status) === 2 && String(after.reviewBlobId).toLowerCase() === rv.reviewBlobHex.toLowerCase() && after.reviewHash === keccak256(reviewBytes)
 row('review anchored', reviewed ? 'yes: checked in, blob ID and keccak256 match' : 'NO')
 row('review', new TextDecoder().decode(reviewBytes))
-const stats = (await (await fetch(`${BASE}/api/stats?fresh=${Date.now()}`)).json()) // query bypasses the CDN's cached copy as { bookings: number; reviews?: { ticketId: number }[] }
+// The query string bypasses the CDN's cached copy of /api/stats.
+const stats = (await (await fetch(`${BASE}/api/stats?fresh=${Date.now()}`)).json()) as { bookings: number; reviews?: { ticketId: number }[] }
 const listed = stats.reviews?.some((x) => x.ticketId === first.ticketId)
 row('/api/stats', listed ? `lists it (${stats.bookings} bookings, ${stats.reviews!.length} reviews)` : `NO ${JSON.stringify(stats)}`)
 

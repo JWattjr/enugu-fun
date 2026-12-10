@@ -6,9 +6,10 @@ Book activities at Nike Lake Resort, Enugu, on a cartoon 3D map, and pay in USDC
 
 Independent concept demo. Not affiliated with Nike Lake Resort. Prices and layout are illustrative.
 
-- **Live site (Arc mainnet):** _added after the mainnet deploy_
-- **Try it free (Arc Testnet):** _added after the Vercel deploy_
+- **Live site (Arc Testnet, free to try):** _added after the Vercel deploy_
 - **Demo video:** _to add_
+
+This build runs on Arc Testnet and Walrus Testnet. The same code and scripts run on mainnet (`NEXT_PUBLIC_NETWORK=mainnet`, plus `--mainnet` on each script), but nothing is deployed there yet.
 
 ## For judges: check it in two minutes, no wallet needed
 
@@ -73,7 +74,7 @@ At the gate, staff check the ticket in on `/staff`. The visitor can then leave a
 | Staff check-in | [redeem 0x77b2…fe37](https://explorer.testnet.arc.io/tx/0x77b22b5df79ce417848243d49e87f52b48ef02a3861c109591d1e9f2b6ecfe37) |
 | Verified-visit review | [wuqsGy…oH7A](https://walruscan.com/testnet/blob/wuqsGy1nSe8923tUQquSxyJVg40M1pH7oeGFf5OoH7A), anchored by the ticket owner in [0x51d3…e25d](https://explorer.testnet.arc.io/tx/0x51d3034c800fb570c8275aba7fbb72b707e655cf42486040e158d0813904e25d) |
 
-Every ID is also in [deployments.json](deployments.json). The mainnet table follows the mainnet deploy.
+Every ID is also in [deployments.json](deployments.json).
 
 ## Trust model: what you still trust us for
 
@@ -166,6 +167,7 @@ Private keys live only in `.env.local`, which is ignored by git, and in the serv
 
 ## Known limits
 
+- **Testnet only, for now.** The mainnet scripts are ready but haven't been run.
 - **A wallet is required.** You need a browser wallet holding USDC on Arc; there are no passkeys or card payments in this build.
 - **Check-in is basic.** It uses one shared staff code, with no per-staff accounts and no signed QR passes.
 - **No refunds.** A payment is credited to the venue when it is made.

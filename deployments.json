@@ -1,0 +1,11 @@
+{
+  "testnet": {
+    "chainId": 5042002,
+    "contract": "0x7a390De35fE8450878CD9989890448Fd4DD728F2",
+    "deployTx": "0x15060f36b0b3b8b37b5c9560ab98f815a0c7652002fa9a0ca7dfe78f98189206",
+    "deployBlock": 76611697,
+    "admin": "0xEA8B6d8e673237ee6544f55867EEc31B8079D455",
+    "adminTx": "0x9755266a1e4f2366413b5c07f33e5cf5188b2baa0cb207bc1ec9a279bd7a32bb",
+    "deployedBy": "Arc Studio"
+  }
+}

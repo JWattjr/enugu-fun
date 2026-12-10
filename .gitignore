@@ -1,0 +1,18 @@
+node_modules
+.next
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets: every .env file except the example
+.env*
+!.env.example
+
+# Foundry build output and dependencies
+contracts/out
+contracts/cache
+contracts/lib
+
+# tool caches
+.arc-studio
+.impeccable/hook.cache.json

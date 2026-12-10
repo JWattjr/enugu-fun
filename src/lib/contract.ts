@@ -16,6 +16,7 @@ type Deployment = {
     manifest: Stored
     offers: Record<string, Stored>
     txs: Record<string, string>
+    demoBuyer?: string // recorded by e2e.ts: the wallet behind "See a real booking"
   }
 }
 export const deployment = (deployments as Record<string, Deployment | undefined>)[NETWORK]

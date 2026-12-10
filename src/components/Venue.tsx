@@ -1,8 +1,8 @@
 'use client'
 import { useMemo, useState } from 'react'
 import { contract } from '@/lib/contract'
-import { chain, walrus } from '@/lib/networks'
-import { type Offer, priceLabel, useVenue, type VenueSource } from '@/lib/venue'
+import { chain, links, walrus } from '@/lib/networks'
+import { type Offer, priceLabel, useStats, useVenue, type VenueSource } from '@/lib/venue'
 import { type Manifest, VenueMap } from '@/map/VenueMap'
 import { ActivityCard } from './ActivityCard'
 import { type Booking, Evidence } from './Evidence'
@@ -98,10 +98,12 @@ export function Venue({ bundled, flyover: autoFlyover = false, demo = false }: {
 
 const link = 'underline decoration-amber-900/40 underline-offset-2 hover:decoration-amber-900'
 
-// Where the map came from: Walrus via the pointer on Arc, or the bundled copy (and why).
+// Where the map came from (Walrus via the pointer on Arc, or the bundled copy and why), and live
+// numbers from Arc once they load. They are left out until then, never shown as a blank.
 function Source({ source, kit, retrying, onRetry }: { source: VenueSource; kit: [number, number, boolean] | null; retrying: boolean; onRetry: () => void }) {
+  const stats = useStats().data
   return (
-    <p className="absolute left-3 top-3 z-40 max-w-[calc(100%-12rem)] rounded-xl border-2 border-amber-950 bg-amber-50/95 px-3 py-1.5 text-xs leading-snug text-amber-950">
+    <p className="absolute left-3 top-14 z-40 max-w-[calc(100%-1.5rem)] sm:top-3 sm:max-w-[calc(100%-12rem)] rounded-xl border-2 border-amber-950 bg-amber-50/95 px-3 py-1.5 text-xs leading-snug text-amber-950">
       {source.kind === 'walrus' ? (
         <>
           Loaded from{' '}
@@ -112,7 +114,7 @@ function Source({ source, kit, retrying, onRetry }: { source: VenueSource; kit: 
           <a className={link} href={`${chain.blockExplorers.default.url}/address/${contract.address}`} target="_blank" rel="noreferrer">
             pointer on Arc
           </a>
-          {kit && (!kit[2] ? ` · loading the Walrus kit ${kit[0]}/${kit[1]}` : kit[0] === kit[1] ? ` · all ${kit[1]} piece types from the Walrus kit` : ` · ${kit[0]}/${kit[1]} piece types from the Walrus kit, the rest from code`)}
+          {kit && (!kit[2] ? ` · loading map pieces from Walrus ${kit[0]}/${kit[1]}` : kit[0] === kit[1] ? ` · all ${kit[1]} map pieces from Walrus` : ` · ${kit[0]}/${kit[1]} map pieces from Walrus, the rest from code`)}
         </>
       ) : (
         <>
@@ -121,6 +123,20 @@ function Source({ source, kit, retrying, onRetry }: { source: VenueSource; kit: 
             {retrying ? 'Retrying…' : 'Retry Arc and Walrus'}
           </button>
         </>
+      )}
+      {stats && stats.bookings > 0 && (
+        <span className="block">
+          {stats.bookings} {stats.bookings === 1 ? 'booking' : 'bookings'} paid on Arc
+          {stats.reviews.length > 0 && ` · ${stats.reviews.length} verified ${stats.reviews.length === 1 ? 'review' : 'reviews'}`}
+          {stats.latestReceipt && (
+            <>
+              {' · '}
+              <a className={link} href={links.blob(stats.latestReceipt.blobId)} target="_blank" rel="noreferrer">
+                latest receipt
+              </a>
+            </>
+          )}
+        </span>
       )}
     </p>
   )

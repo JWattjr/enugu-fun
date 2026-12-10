@@ -78,7 +78,21 @@ export function Evidence({ source, offer, booking, onClose }: { source: VenueSou
         />
         <Row
           step="Purchase"
-          arc={booking ? <A href={links.tx(booking.purchaseTx)}>purchase {short(booking.purchaseTx)}</A> : muted('book an activity')}
+          arc={
+            booking ? (
+              <A href={links.tx(booking.purchaseTx)}>purchase {short(booking.purchaseTx)}</A>
+            ) : (
+              <>
+                {muted('book an activity')}
+                {seed?.demoBuyer && (
+                  <>
+                    {muted(', or ')}
+                    <A href={`/tickets?address=${seed.demoBuyer}`}>see a real booking</A>
+                  </>
+                )}
+              </>
+            )
+          }
           walrus={offer?.offerBlobId && booking ? <A href={links.blob(offer.offerBlobId)}>paid against offer {short(offer.offerBlobId)}</A> : muted('book an activity')}
         />
         <Row

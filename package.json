@@ -8,6 +8,8 @@
     "start": "next start"
   },
   "dependencies": {
+    "@mysten/sui": "^3.1.2",
+    "@mysten/walrus": "^2.0.5",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@tanstack/react-query": "^5.108.7",

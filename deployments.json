@@ -6,6 +6,142 @@
     "deployBlock": 76611697,
     "admin": "0xEA8B6d8e673237ee6544f55867EEc31B8079D455",
     "adminTx": "0x9755266a1e4f2366413b5c07f33e5cf5188b2baa0cb207bc1ec9a279bd7a32bb",
-    "deployedBy": "Arc Studio"
+    "deployedBy": "Arc Studio",
+    "seed": {
+      "venueId": 1,
+      "operator": "0x90df72f54D2E8c7E455449d3896daBbf301a77b0",
+      "venueSuiAddress": "0xbc2073619effa5281bd26236da8edfd38e5a4a36aac0621a106384165e48206e",
+      "walrus": {
+        "aggregator": "https://aggregator.walrus-testnet.walrus.space",
+        "epochs": 50
+      },
+      "kit": {
+        "quiltId": "0dJ-5xaoRtC2p_gru2p91m-arWcUccm0Sz6aNMEw5k0",
+        "objectId": "0xf90a7acbeaa2189cca85652abf4c29e31e04bc378f1a828dfc2268504bd227a8",
+        "files": 37
+      },
+      "manifest": {
+        "blobId": "b9V_dVu3zaOitNEXaUqCsrDiSnD3Lp9XDabc0ZaR_Go",
+        "objectId": "0x3aaa29ab27a4f5f12aa5b1b8ea2ee147b73ea83b333496273c7ccbdaf832431d"
+      },
+      "offers": {
+        "1": {
+          "blobId": "RgmK1HE_uvqWfp4mYpbLiPpwIu7YZz19JsNqf9QBjWU",
+          "objectId": "0x740ea89558c1f903ded30c15b2f0aa1197d53fd394614a6ad469496c3f3c9712"
+        },
+        "2": {
+          "blobId": "5Mcwy0OVNiycggQSH6GhXYGChFphsvmErirQzrYbgPY",
+          "objectId": "0x0c9d531491c3a8f7113fdff46bd9419dd73f3bd7112ba40732bb2db88cfb5591"
+        },
+        "3": {
+          "blobId": "b62ugHhdNOm73ZlnHXdUsjyME1PaOR4t8O7MiQ1stJI",
+          "objectId": "0x0f85e1bb1bb907c832f30be8b39649549bc67af8add0a24188c7f69c9900287b"
+        },
+        "4": {
+          "blobId": "gfyWa4OWjnOLrP-JQ7DH0-NvFtt6U-H3W96a253yi10",
+          "objectId": "0xadfddf614c4196b3e80699250dfbcac8affef9de44a444504de84e3600f2b850"
+        },
+        "5": {
+          "blobId": "qPpkHbPSk_HktPoRlIi9pnqBHrRDW1sJLDNJjnJhmu8",
+          "objectId": "0x93b4a334d40deec0bc8ef2aa3d767e6d2efd129c1bc7cf978d64c2101c78afb6"
+        },
+        "6": {
+          "blobId": "Uhm3rQSrsOfFJrlZC7eeAOmeCi-PKBIqz_JNhwzNAgE",
+          "objectId": "0x404ea1be4c2990a93cb00951c009451154461c602c578f537833e66db20f5b00"
+        },
+        "7": {
+          "blobId": "YZ0HJl8UCWjXy5xQdLlc9ygFlK4owmpuzygFvDoa9gc",
+          "objectId": "0xb1ea610a0dd08303612775c36738dfbc5cef3bf58d009ee631df87632dea3ddc"
+        },
+        "8": {
+          "blobId": "HvEhlQV0_WgKyRp4vJQ0iWpWSz0hN9dQxSgqDjQmQPY",
+          "objectId": "0x70220ca145abf9aa21f342d7275fd77d3016778732eb585e7532c12ffe7bbc75"
+        },
+        "9": {
+          "blobId": "RdH5MBwMH1TD9NVm1ex1DW4zslPToKPRRt6YFFrE6wA",
+          "objectId": "0x4ad95be0433adeb9f3340112ff3f70639c7faa06ea791e69f161ccf9e8792942"
+        },
+        "10": {
+          "blobId": "RhyRLLK1NI82GPhXf8__R3CTDj8abb3pAp9i4uf3TsQ",
+          "objectId": "0xafb246ee1453aa87c8eee98cc76a9046be633fba8b953807a1f4cde29df01004"
+        },
+        "11": {
+          "blobId": "e8GfuFQIQjc6Yu5TWj29cjYGQyHa-f04i-e57b4cM38",
+          "objectId": "0x0086d7cd079144c3c573bf761c159170dda6370420dcb9c37d7a832f3d521215"
+        },
+        "12": {
+          "blobId": "fjFSOGObK6F--crc8Lzq_S2dC6OpDu2E6BST0-xDbtg",
+          "objectId": "0x157ee2bf68e029ea4c782527c0cdd2eb8b802ddc851ac4cfb5953613b7b5bde5"
+        },
+        "13": {
+          "blobId": "Y726i3eqryAFxPRpJPe2ZxOKNtDqBRJp9TPJ9JtgOME",
+          "objectId": "0x960930e603f0bae5641e050b3ea1af313f5ad196dbcc46ce3d9905d3bdf27c3e"
+        },
+        "14": {
+          "blobId": "7jncppunv-B0tUBoYxkIgqgTI-LWbhBcBXPr57e8JSk",
+          "objectId": "0x13f15aaf769820ffd54a5ed90fd8f256f3a48fc50d1135daeccf8fa51b4d6ec0"
+        },
+        "15": {
+          "blobId": "PudEhb691t1FDkNbCTfVGE82p5W-RddmNh1iQfDI5IY",
+          "objectId": "0xfe22c4fe80ee671e476536363ef6c8b52a6a9b063215d67af8b6a9bd2f51b81f"
+        },
+        "16": {
+          "blobId": "O6fZnWg6KF7urnvvDdeo585aoxGk3lgm4CVqeCCrLYo",
+          "objectId": "0xe4f93fb7a16490e425b1313f84e52dfb5b67aa4930ab2e3b43bab4507191ab87"
+        },
+        "17": {
+          "blobId": "KjNe-t6inXdHkyZRtBCbU45g_flAtE8XoDMN1JeRT3s",
+          "objectId": "0x543524ec82ee255ccf28d9872387ca1513137fbbb619f7b6bd29e37ec5aa325a"
+        },
+        "18": {
+          "blobId": "uLiY5IMrs4CT4ufzOqcIk_ZPZr-MBDVNtmmNFq_Kk5s",
+          "objectId": "0x131e442315988c24c9d68521d632e12ed8b21b83ad9847a9178aa486452975b6"
+        }
+      },
+      "txs": {
+        "addVenue": "0xcf74b2ca9593985b93e60126d02ffe1401734f80c60e92b3cc4120a3f5490407",
+        "setManifest": "0x0c85d2ddc7394a737ef00002c530c102af42a413c738ce733781d1d4e6364e56",
+        "setOffer1": "0xcf630337edd4c4a7ccffe9749cad934bef537ebaab37efbe814bb464eedd8c37",
+        "setOffer2": "0xb599f868345e75bbc7d5f8d45fccc3d684a733f3033b31489e356d572932e92a",
+        "setOffer3": "0x4d49f74df4dd40a3c7498d1414d203ed6c02640931b4bae0719fe00d252781ec",
+        "setOffer4": "0xa0e17e693f5ba3ada8ada96dc84033780d76fcf5793f0c84effae22d396a0077",
+        "setOffer5": "0xc261b10fb45c230b783541b91c261ecaf6b6dbc45a348d9b9c9b9859c1a29f2f",
+        "setOffer6": "0xed2d501f3e504b93a3ed9dc17d56b9e75b90a845791d231e6eb759fe56adbc0c",
+        "setOffer7": "0xfaac117536eea65f9cd6b6639f29c4a6051bb3b81d5b6a099e15fb2018b97c01",
+        "setOffer8": "0xb8d6fba652a95f562e3806049b72717b0fd119ec2e43db59fd73b8e73a8e7b1b",
+        "setOffer9": "0xad59a1300c56f5713272d51b04d855aee8b699eef1aef83593683a079aeb677c",
+        "setOffer10": "0x486bf053ffade399680e0e3e4d5578e3ce607f01c075473d7c963f41b76a8b9b",
+        "setOffer11": "0x2e24c74332841602b9bd780888d25d8a219832efdc539a8eea7291b7adf71303",
+        "setOffer12": "0x1fc0b70404ff4bafeebb8d68fa586e815c50104cca205df8e4afc376849592f0",
+        "setOffer13": "0x8d9e9391cbe3f4ea9fe83e0ca64f59e2ad6b42792b41eac1a155ed35efdeeb99",
+        "setOffer14": "0x7af21630645ca7d1311524fb9c425e9d246c67ad4ca6ea5aee8b72f59fa81908",
+        "setOffer15": "0xa366923d67f3eb8912edeb1ca057f05952ba3eaf496ec6f8e066797f29b103c3",
+        "setOffer16": "0xa2fdf17a1c5605483dd10dc5ed5fd092c3b8a6db2cc2748c6fc8fbd8bdf799e6",
+        "setOffer17": "0x64bb5f3b03e4d63f0978d51b616ae9ff4817367750886de5415b911dfc980fae",
+        "setOffer18": "0xc6e70b109a5a4b6d65ed042cd98829333a8b464616e919142c436135d3ed2f84"
+      },
+      "hashes": {
+        "kit": "de521df8d42d6a9e12fa3c85e82b1ec3aae2d3f2580047648588b7a068119cab",
+        "manifest": "7513bac5425e199483a141916251c882972cfb1f15f00098ff450e72c5ff52a3",
+        "offer1": "f111afab3399ee9ffd7d3f53c4f8aefe737a0255b503aab5450bde9cd4f19d80",
+        "offer2": "a1a5332695d38acafa9017be16e9441cb1b5c7a9a3c5a25c1b1169c0a86b35b6",
+        "offer3": "78be9732b19f2e4a5e129a1d3d7011587ca1d3bea75831a43d5b153b36ab342b",
+        "offer4": "67ce73c1da00d7ae526723377204f8534e57aef9c9503e5dec76331b8cf896d2",
+        "offer5": "57f57f0d005721fad3be3b5db4e53bccd7690554e9c39dcbbc439dd6b858111d",
+        "offer6": "a69aa20fe9669ec6fbc5b9034df554d991655659306ab63de2f111e2341d5a7c",
+        "offer7": "32ae23900d3e381fdcad00c0cb4146250c8449e2446f5c4f3972dabe23ce4199",
+        "offer8": "2c6fd2d6a981ed8d6b70e709ec395ec6ef4d68764d6091c02c6db7b45fc98187",
+        "offer9": "2bf860edd48269777c84acfc91a52ce97155d3884a222158ecca80e6e1f60fd1",
+        "offer10": "562da2508be7e251aa15d7fe05f5bcf73bcab5d78e0e15cad41c253a530cd4ae",
+        "offer11": "59bf8d33871e17e99da14f47e327722bc7579ad3f0499ad384cb6322a5dcffbb",
+        "offer12": "68a1004ccccc11434177adeb7d73feb57ee414d4187907d2637a6cbd0280903b",
+        "offer13": "8d93acce6b79de8afd95be57a105f027a3e357f1aed00195eac79231637a2b39",
+        "offer14": "ca5a807340d35ef4f6d8574d0d4e7c6e8b14276219294e0769a2e6c141ebd8a7",
+        "offer15": "a1390aafaff39203b2f78035b380b7b05999ddde38e7ba3b6cffabcffacd6707",
+        "offer16": "2b64c07612a181f06092b3ec1b5b18d2792789b5cce2b45fe89c5d024a7eef7f",
+        "offer17": "3c5a86293d188e477c04d3a0cf0a47e643005c3756bad2a82dd073eb3bdc4fcd",
+        "offer18": "89ee6f88d3f8d64bb2b255e878c4aa2afbcd59f0e154aef4a4c1e6c638365456"
+      }
+    }
   }
 }

@@ -3,12 +3,13 @@ import { CameraControls, Html, Outlines, PerformanceMonitor } from '@react-three
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import { Box3, type Group, MathUtils, type Material, type Mesh, NeutralToneMapping, Vector3 } from 'three'
+import { builders as codeBuilders, glbName } from './builders'
+import { glbToGeometry } from './kit/glb'
 import { type Builders, type Piece, Pieces } from './kit/Pieces'
-import { footprintGeometry, kit, type Palette, palette as basePalette } from './kit/shapes'
+import { footprintGeometry, type Palette, palette as basePalette } from './kit/shapes'
 import { Lights, OUTLINE, OUTLINE_PX, styles } from './kit/style'
 import { groundHeight, pathsGeometry, type Terrain, terrainGeometry } from './kit/terrain'
 import { Water } from './kit/Water'
-import { nikeLake } from './venues/nike-lake/landmarks'
 
 type V3 = [number, number, number]
 export type Activity = {
@@ -40,11 +41,47 @@ export type VenueMapProps = {
   playFlyover?: boolean
   onFlyoverEnd?: () => void
   prices?: Record<string, string> // activityId -> price label on its marker
+  onKit?: (fromWalrus: number, total: number, done: boolean) => void // piece types loaded from the Walrus quilt so far
 }
 
-// Shared kit plus each venue's landmarks. Toon shading is applied here, at render time.
-const builders: Builders = { ...kit, ...nikeLake }
 const style = styles.toon
+
+// Piece geometry: from the venue's Walrus kit quilt when the manifest names one (one .glb per piece
+// type). Pieces draw from code straight away; once every file has arrived (or given up after 90 s, as a
+// cold aggregator cache can be slow) the Walrus versions are swapped in at once. They look identical.
+// Toon shading is applied at render time.
+function useKit(manifest: Manifest, onKit?: VenueMapProps['onKit']) {
+  const [kit, setKit] = useState<Builders>(codeBuilders as Builders)
+  useEffect(() => {
+    const quiltId = manifest.kit.quiltId
+    const sources = [...new Set(manifest.pieces.filter((p) => !p.footprint).flatMap((p) => [p.source, `${p.source}Leg`]))].filter((s) => s in codeBuilders)
+    onKit?.(0, sources.length, !quiltId)
+    if (!quiltId) return
+    let live = true
+    let arrived = 0
+    Promise.all(
+      sources.map(async (s) => {
+        try {
+          const res = await fetch(`/api/walrus/blobs/by-quilt-id/${quiltId}/${glbName(s)}`, { signal: AbortSignal.timeout(90_000) })
+          if (!res.ok) throw new Error(String(res.status))
+          const g = await glbToGeometry(await res.arrayBuffer())
+          if (live) onKit?.(++arrived, sources.length, false)
+          return [s, () => g] as const
+        } catch {
+          return null
+        }
+      }),
+    ).then((loaded) => {
+      if (!live) return
+      setKit({ ...(codeBuilders as Builders), ...Object.fromEntries(loaded.filter((l) => l !== null)) })
+      onKit?.(arrived, sources.length, true)
+    })
+    return () => {
+      live = false
+    }
+  }, [manifest]) // eslint-disable-line react-hooks/exhaustive-deps
+  return kit
+}
 const FOV = 32
 const ground0 = (g: (x: number, z: number) => number, x: number, z: number) => Math.max(g(x, z), 0)
 
@@ -55,6 +92,7 @@ export function VenueMap(props: VenueMapProps) {
   const [dpr, setDpr] = useState(mobile ? 1 : 1.5)
   const palette = useMemo(() => ({ ...basePalette, ...manifest.palette }), [manifest])
   const ground = useMemo(() => groundHeight(manifest.terrain), [manifest])
+  const kit = useKit(manifest, props.onKit)
   const span = Math.max(...manifest.terrain.size)
   // Markers mount into this stable wrapper; drei's default target changes after mount and drops them.
   const wrap = useRef<HTMLDivElement>(null!)
@@ -68,7 +106,7 @@ export function VenueMap(props: VenueMapProps) {
         style={{ background: style.sky, touchAction: 'none' }}
       >
         <PerformanceMonitor onDecline={() => setDpr(1)} />
-        <World manifest={manifest} palette={palette} ground={ground} mobile={mobile} />
+        <World manifest={manifest} palette={palette} ground={ground} mobile={mobile} kit={kit} />
         <Markers activities={manifest.activities} ground={ground} span={span} selected={props.selectedActivityId} onSelect={props.onSelectActivity} prices={props.prices} portal={wrap} />
         <CameraRig manifest={manifest} selected={props.selectedActivityId} playFlyover={props.playFlyover} onFlyoverEnd={props.onFlyoverEnd} />
         {process.env.NODE_ENV !== 'production' && <DevHandle />}
@@ -85,7 +123,7 @@ function DevHandle() {
   return null
 }
 
-function World({ manifest, palette, ground, mobile }: { manifest: Manifest; palette: Palette; ground: (x: number, z: number) => number; mobile: boolean }) {
+function World({ manifest, palette, ground, mobile, kit }: { manifest: Manifest; palette: Palette; ground: (x: number, z: number) => number; mobile: boolean; kit: Builders }) {
   const material = useMemo(() => style.material(), [])
   const pathMaterial = useMemo(() => {
     const m = material.clone()
@@ -105,7 +143,7 @@ function World({ manifest, palette, ground, mobile }: { manifest: Manifest; pale
     )
   }, [manifest, palette, ground])
   const still = useMemo(() => manifest.pieces.filter((p) => !p.motion && !p.footprint), [manifest])
-  const moving = useMemo(() => manifest.pieces.filter((p) => p.motion && builders[p.source]), [manifest])
+  const moving = useMemo(() => manifest.pieces.filter((p) => p.motion && kit[p.source]), [manifest, kit])
   const [w, d] = manifest.terrain.size
   const span = Math.max(w, d)
   return (
@@ -119,9 +157,9 @@ function World({ manifest, palette, ground, mobile }: { manifest: Manifest; pale
           <Outlines thickness={OUTLINE_PX} color={OUTLINE} />
         </mesh>
       ))}
-      <Pieces pieces={still} builders={builders} palette={palette} material={material} outline ground={ground} />
+      <Pieces pieces={still} builders={kit} palette={palette} material={material} outline ground={ground} />
       {moving.map((p) => (
-        <Moving key={p.id} piece={p} palette={palette} material={material} ground={ground} />
+        <Moving key={p.id} piece={p} kit={kit} palette={palette} material={material} ground={ground} />
       ))}
     </>
   )
@@ -129,11 +167,11 @@ function World({ manifest, palette, ground, mobile }: { manifest: Manifest; pale
 
 const LEGS: V3[] = [[0.45, 0.8, 0.16], [0.45, 0.8, -0.16], [-0.45, 0.8, 0.16], [-0.45, 0.8, -0.16]]
 
-function Moving({ piece, palette, material, ground }: { piece: Piece; palette: Palette; material: Material; ground: (x: number, z: number) => number }) {
+function Moving({ piece, kit, palette, material, ground }: { piece: Piece; kit: Builders; palette: Palette; material: Material; ground: (x: number, z: number) => number }) {
   const ref = useRef<Group>(null!)
   const legs = useRef<(Mesh | null)[]>([])
-  const body = useMemo(() => builders[piece.source](palette), [piece.source, palette])
-  const leg = useMemo(() => builders[`${piece.source}Leg`]?.(palette), [piece.source, palette])
+  const body = useMemo(() => kit[piece.source](palette), [kit, piece.source, palette])
+  const leg = useMemo(() => kit[`${piece.source}Leg`]?.(palette), [kit, piece.source, palette])
   const phase = useMemo(() => [...piece.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 7), [piece.id])
   const [x, y, z] = piece.position
   useFrame(({ clock }) => {

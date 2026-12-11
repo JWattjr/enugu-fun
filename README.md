@@ -108,7 +108,7 @@ Every ID is also in [deployments.json](deployments.json).
 
 ## How AI was used
 
-_Draft, to be confirmed by the team._ The team wrote the brief, chose the scope and phases, researched the resort, and approved every on-chain step and spend. Claude Code (Anthropic) wrote the app, scripts and docs. Arc Studio generated and tested the Solidity contract from our brief. No AI model holds a key or decides anything at runtime.
+The team wrote the brief, chose the scope and phases, and approved every on-chain step and every spend. Claude Code (Anthropic) researched the resort from public sources, wrote the app, scripts and docs, and ran the tests and deploys. Arc Studio generated and tested the Solidity contract from our brief. No AI model holds a key or decides anything at runtime.
 
 ## Run it
 
